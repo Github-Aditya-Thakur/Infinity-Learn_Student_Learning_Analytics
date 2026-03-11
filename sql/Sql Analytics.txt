@@ -1,0 +1,202 @@
+/* =====================================================
+   STUDENT LEARNING ANALYTICS PROJECT
+   SQL QUERIES USED IN THE PROJECT
+   Author: Aditya Thakur
+===================================================== */
+
+
+/* =========================================
+   STEP 1: CREATE DATABASE
+========================================= */
+
+CREATE DATABASE student_learning_analytics;
+
+USE student_learning_analytics;
+
+
+/* =========================================
+   STEP 2: CREATE MAIN STUDENT DATA TABLE
+========================================= */
+
+CREATE TABLE student_data (
+CLASS_ID VARCHAR(20),
+STUDENT_ID VARCHAR(20),
+STUDENT_NAME VARCHAR(50),
+EXAM VARCHAR(20),
+BATCH_ID VARCHAR(20),
+BATCH_NAME VARCHAR(50),
+TEACHER_ID VARCHAR(20),
+TEACHER_NAME VARCHAR(50),
+GRADE INT,
+CLASS_NAME VARCHAR(50),
+CLASS_START_DATETIME VARCHAR(50),
+CLASS_END_DATETIME VARCHAR(50),
+ACTUAL_START_DATETIME VARCHAR(50),
+ACTUAL_END_DATETIME VARCHAR(50),
+CLASS_DURATION_MINUTES INT,
+TEACHER_IS_LATE_BY_MINS INT,
+STUDENT_ATTEMPTED_DURATION_IN_SECONDS INT,
+CLASS_ATTENDANCE VARCHAR(20),
+NUM_OF_CW_ASSIGNMENTS_GIVEN INT,
+NO_OF_CW_ASSIGNMENTS_SUBMITTED INT,
+NUM_OF_ASSIGNMENTS_GIVEN INT,
+NO_OF_ASSIGNMENTS_SUBMITTED INT,
+STUDENT_SCORE_ACHIEVED INT,
+MAX_ACHIEVABLE_SCORE INT,
+CW_STUDENT_SCORE_ACHIEVED INT,
+CW_MAX_ACHIEVABLE_SCORE INT,
+PLEASE_RATE_YOUR_OVERALL_EXPERIENCE INT,
+DID_THE_TUTOR_HELP_YOU_UNDERSTAND_THE_TOPIC INT,
+ASSIGNMENT_COMPLETION_RATE FLOAT,
+SCORE_PERCENTAGE FLOAT,
+ATTENDANCE_SCORE INT,
+STUDENT_ENGAGEMENT_SCORE FLOAT
+);
+
+
+/* =========================================
+   STEP 3: LOAD CSV DATA INTO MYSQL
+========================================= */
+
+LOAD DATA LOCAL INFILE 'C:/Users/YourPath/student_learning_cleaned.csv'
+INTO TABLE student_data
+FIELDS TERMINATED BY ','
+ENCLOSED BY '"'
+LINES TERMINATED BY '\n'
+IGNORE 1 ROWS;
+
+
+/* =========================================
+   STEP 4: BASIC DATA VALIDATION
+========================================= */
+
+-- Total records
+SELECT COUNT(*) FROM student_data;
+
+-- View sample rows
+SELECT * FROM student_data LIMIT 10;
+
+
+/* =========================================
+   STEP 5: STUDENT ENGAGEMENT ANALYSIS
+========================================= */
+
+SELECT 
+GRADE,
+COUNT(*) AS total_records,
+ROUND(AVG(STUDENT_ENGAGEMENT_SCORE),3) AS avg_engagement
+FROM student_data
+GROUP BY GRADE
+ORDER BY avg_engagement DESC;
+
+
+/* =========================================
+   STEP 6: ACADEMIC PERFORMANCE BY GRADE
+========================================= */
+
+SELECT 
+GRADE,
+ROUND(AVG(SCORE_PERCENTAGE),3) AS avg_score
+FROM student_data
+GROUP BY GRADE
+ORDER BY avg_score DESC;
+
+
+/* =========================================
+   STEP 7: ASSIGNMENT DISCIPLINE BY PROGRAM
+========================================= */
+
+SELECT 
+EXAM,
+ROUND(AVG(ASSIGNMENT_COMPLETION_RATE),3) AS avg_completion
+FROM student_data
+GROUP BY EXAM
+ORDER BY avg_completion DESC;
+
+
+/* =========================================
+   STEP 8: TEACHER PERFORMANCE ANALYSIS
+========================================= */
+
+SELECT 
+TEACHER_NAME,
+ROUND(AVG(STUDENT_SCORE_ACHIEVED),2) AS avg_student_score,
+ROUND(AVG(STUDENT_ENGAGEMENT_SCORE),3) AS avg_engagement,
+COUNT(*) AS classes_handled
+FROM student_data
+GROUP BY TEACHER_NAME
+ORDER BY avg_student_score DESC
+LIMIT 10;
+
+
+/* =========================================
+   STEP 9: IDENTIFY AT-RISK STUDENTS
+========================================= */
+
+SELECT 
+STUDENT_ID,
+GRADE,
+STUDENT_ENGAGEMENT_SCORE
+FROM student_data
+WHERE STUDENT_ENGAGEMENT_SCORE < 0.30
+ORDER BY STUDENT_ENGAGEMENT_SCORE;
+
+
+/* =========================================
+   STEP 10: CREATE STUDENT ENGAGEMENT SUMMARY TABLE
+========================================= */
+
+CREATE TABLE student_engagement_summary AS
+SELECT 
+GRADE,
+COUNT(*) AS total_students,
+ROUND(AVG(STUDENT_ENGAGEMENT_SCORE),3) AS avg_engagement,
+ROUND(AVG(SCORE_PERCENTAGE),3) AS avg_score,
+ROUND(AVG(ASSIGNMENT_COMPLETION_RATE),3) AS avg_assignment_completion
+FROM student_data
+GROUP BY GRADE;
+
+
+/* =========================================
+   STEP 11: CREATE TEACHER PERFORMANCE SUMMARY
+========================================= */
+
+CREATE TABLE teacher_performance_summary AS
+SELECT 
+TEACHER_NAME,
+COUNT(*) AS classes_taken,
+ROUND(AVG(STUDENT_SCORE_ACHIEVED),2) AS avg_student_score,
+ROUND(AVG(STUDENT_ENGAGEMENT_SCORE),3) AS avg_engagement
+FROM student_data
+GROUP BY TEACHER_NAME;
+
+
+/* =========================================
+   STEP 12: CREATE PROGRAM PERFORMANCE SUMMARY
+========================================= */
+
+CREATE TABLE program_performance_summary AS
+SELECT 
+EXAM,
+COUNT(*) AS total_classes,
+ROUND(AVG(STUDENT_ENGAGEMENT_SCORE),3) AS avg_engagement,
+ROUND(AVG(SCORE_PERCENTAGE),3) AS avg_score,
+ROUND(AVG(ASSIGNMENT_COMPLETION_RATE),3) AS avg_assignment_completion
+FROM student_data
+GROUP BY EXAM;
+
+
+/* =========================================
+   STEP 13: VERIFY ANALYTICS TABLES
+========================================= */
+
+SELECT * FROM student_engagement_summary;
+
+SELECT * FROM teacher_performance_summary;
+
+SELECT * FROM program_performance_summary;
+
+
+/* =========================================
+   END OF SQL SCRIPT
+========================================= */
